@@ -1,0 +1,1678 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "kwp",
+      "repo": "anthropics/knowledge-work-plugins",
+      "sha": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "title": "Knowledge Work Plugins",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "fsi",
+      "repo": "anthropics/financial-services",
+      "sha": "18162e3e891fc005e5e44523e392e73a1a202da8",
+      "title": "Financial Services Plugins",
+      "license": "Apache-2.0"
+    }
+  ],
+  "counts": {
+    "total": 236,
+    "skills": 226,
+    "agents": 10
+  },
+  "templates": [
+    {
+      "key": "kwp-bio-research-instrument-data-to-allotrope",
+      "kind": "skill",
+      "name": "Instrument Data To Allotrope",
+      "category": "bio-research",
+      "file": "kwp/bio-research.json"
+    },
+    {
+      "key": "kwp-bio-research-nextflow-development",
+      "kind": "skill",
+      "name": "Nextflow Development",
+      "category": "bio-research",
+      "file": "kwp/bio-research.json"
+    },
+    {
+      "key": "kwp-bio-research-scientific-problem-selection",
+      "kind": "skill",
+      "name": "Scientific Problem Selection",
+      "category": "bio-research",
+      "file": "kwp/bio-research.json"
+    },
+    {
+      "key": "kwp-bio-research-scvi-tools",
+      "kind": "skill",
+      "name": "Scvi Tools",
+      "category": "bio-research",
+      "file": "kwp/bio-research.json"
+    },
+    {
+      "key": "kwp-bio-research-single-cell-rna-qc",
+      "kind": "skill",
+      "name": "Single Cell Rna Qc",
+      "category": "bio-research",
+      "file": "kwp/bio-research.json"
+    },
+    {
+      "key": "kwp-bio-research-start",
+      "kind": "skill",
+      "name": "Start",
+      "category": "bio-research",
+      "file": "kwp/bio-research.json"
+    },
+    {
+      "key": "kwp-customer-support-customer-escalation",
+      "kind": "skill",
+      "name": "Customer Escalation",
+      "category": "customer-support",
+      "file": "kwp/customer-support.json"
+    },
+    {
+      "key": "kwp-customer-support-customer-research",
+      "kind": "skill",
+      "name": "Customer Research",
+      "category": "customer-support",
+      "file": "kwp/customer-support.json"
+    },
+    {
+      "key": "kwp-customer-support-draft-response",
+      "kind": "skill",
+      "name": "Draft Response",
+      "category": "customer-support",
+      "file": "kwp/customer-support.json"
+    },
+    {
+      "key": "kwp-customer-support-kb-article",
+      "kind": "skill",
+      "name": "Kb Article",
+      "category": "customer-support",
+      "file": "kwp/customer-support.json"
+    },
+    {
+      "key": "kwp-customer-support-ticket-triage",
+      "kind": "skill",
+      "name": "Ticket Triage",
+      "category": "customer-support",
+      "file": "kwp/customer-support.json"
+    },
+    {
+      "key": "kwp-data-analyze",
+      "kind": "skill",
+      "name": "Analyze",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-build-dashboard",
+      "kind": "skill",
+      "name": "Build Dashboard",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-create-viz",
+      "kind": "skill",
+      "name": "Create Viz",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-data-context-extractor",
+      "kind": "skill",
+      "name": "Data Context Extractor",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-data-visualization",
+      "kind": "skill",
+      "name": "Data Visualization",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-explore-data",
+      "kind": "skill",
+      "name": "Explore Data",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-sql-queries",
+      "kind": "skill",
+      "name": "Sql Queries",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-statistical-analysis",
+      "kind": "skill",
+      "name": "Statistical Analysis",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-validate-data",
+      "kind": "skill",
+      "name": "Validate Data",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-data-write-query",
+      "kind": "skill",
+      "name": "Write Query",
+      "category": "data",
+      "file": "kwp/data.json"
+    },
+    {
+      "key": "kwp-design-accessibility-review",
+      "kind": "skill",
+      "name": "Accessibility Review",
+      "category": "design",
+      "file": "kwp/design.json"
+    },
+    {
+      "key": "kwp-design-design-critique",
+      "kind": "skill",
+      "name": "Design Critique",
+      "category": "design",
+      "file": "kwp/design.json"
+    },
+    {
+      "key": "kwp-design-design-handoff",
+      "kind": "skill",
+      "name": "Design Handoff",
+      "category": "design",
+      "file": "kwp/design.json"
+    },
+    {
+      "key": "kwp-design-design-system",
+      "kind": "skill",
+      "name": "Design System",
+      "category": "design",
+      "file": "kwp/design.json"
+    },
+    {
+      "key": "kwp-design-research-synthesis",
+      "kind": "skill",
+      "name": "Research Synthesis",
+      "category": "design",
+      "file": "kwp/design.json"
+    },
+    {
+      "key": "kwp-design-user-research",
+      "kind": "skill",
+      "name": "User Research",
+      "category": "design",
+      "file": "kwp/design.json"
+    },
+    {
+      "key": "kwp-design-ux-copy",
+      "kind": "skill",
+      "name": "Ux Copy",
+      "category": "design",
+      "file": "kwp/design.json"
+    },
+    {
+      "key": "kwp-engineering-architecture",
+      "kind": "skill",
+      "name": "Architecture",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-code-review",
+      "kind": "skill",
+      "name": "Code Review",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-debug",
+      "kind": "skill",
+      "name": "Debug",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-deploy-checklist",
+      "kind": "skill",
+      "name": "Deploy Checklist",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-documentation",
+      "kind": "skill",
+      "name": "Documentation",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-incident-response",
+      "kind": "skill",
+      "name": "Incident Response",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-standup",
+      "kind": "skill",
+      "name": "Standup",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-system-design",
+      "kind": "skill",
+      "name": "System Design",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-tech-debt",
+      "kind": "skill",
+      "name": "Tech Debt",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-engineering-testing-strategy",
+      "kind": "skill",
+      "name": "Testing Strategy",
+      "category": "engineering",
+      "file": "kwp/engineering.json"
+    },
+    {
+      "key": "kwp-enterprise-search-digest",
+      "kind": "skill",
+      "name": "Digest",
+      "category": "enterprise-search",
+      "file": "kwp/enterprise-search.json"
+    },
+    {
+      "key": "kwp-enterprise-search-knowledge-synthesis",
+      "kind": "skill",
+      "name": "Knowledge Synthesis",
+      "category": "enterprise-search",
+      "file": "kwp/enterprise-search.json"
+    },
+    {
+      "key": "kwp-enterprise-search-search",
+      "kind": "skill",
+      "name": "Search",
+      "category": "enterprise-search",
+      "file": "kwp/enterprise-search.json"
+    },
+    {
+      "key": "kwp-enterprise-search-search-strategy",
+      "kind": "skill",
+      "name": "Search Strategy",
+      "category": "enterprise-search",
+      "file": "kwp/enterprise-search.json"
+    },
+    {
+      "key": "kwp-enterprise-search-source-management",
+      "kind": "skill",
+      "name": "Source Management",
+      "category": "enterprise-search",
+      "file": "kwp/enterprise-search.json"
+    },
+    {
+      "key": "kwp-finance-audit-support",
+      "kind": "skill",
+      "name": "Audit Support",
+      "category": "finance",
+      "file": "kwp/finance.json"
+    },
+    {
+      "key": "kwp-finance-close-management",
+      "kind": "skill",
+      "name": "Close Management",
+      "category": "finance",
+      "file": "kwp/finance.json"
+    },
+    {
+      "key": "kwp-finance-financial-statements",
+      "kind": "skill",
+      "name": "Financial Statements",
+      "category": "finance",
+      "file": "kwp/finance.json"
+    },
+    {
+      "key": "kwp-finance-journal-entry",
+      "kind": "skill",
+      "name": "Journal Entry",
+      "category": "finance",
+      "file": "kwp/finance.json"
+    },
+    {
+      "key": "kwp-finance-journal-entry-prep",
+      "kind": "skill",
+      "name": "Journal Entry Prep",
+      "category": "finance",
+      "file": "kwp/finance.json"
+    },
+    {
+      "key": "kwp-finance-reconciliation",
+      "kind": "skill",
+      "name": "Reconciliation",
+      "category": "finance",
+      "file": "kwp/finance.json"
+    },
+    {
+      "key": "kwp-finance-sox-testing",
+      "kind": "skill",
+      "name": "Sox Testing",
+      "category": "finance",
+      "file": "kwp/finance.json"
+    },
+    {
+      "key": "kwp-finance-variance-analysis",
+      "kind": "skill",
+      "name": "Variance Analysis",
+      "category": "finance",
+      "file": "kwp/finance.json"
+    },
+    {
+      "key": "kwp-human-resources-comp-analysis",
+      "kind": "skill",
+      "name": "Comp Analysis",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-human-resources-draft-offer",
+      "kind": "skill",
+      "name": "Draft Offer",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-human-resources-interview-prep",
+      "kind": "skill",
+      "name": "Interview Prep",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-human-resources-onboarding",
+      "kind": "skill",
+      "name": "Onboarding",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-human-resources-org-planning",
+      "kind": "skill",
+      "name": "Org Planning",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-human-resources-people-report",
+      "kind": "skill",
+      "name": "People Report",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-human-resources-performance-review",
+      "kind": "skill",
+      "name": "Performance Review",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-human-resources-policy-lookup",
+      "kind": "skill",
+      "name": "Policy Lookup",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-human-resources-recruiting-pipeline",
+      "kind": "skill",
+      "name": "Recruiting Pipeline",
+      "category": "human-resources",
+      "file": "kwp/human-resources.json"
+    },
+    {
+      "key": "kwp-legal-brief",
+      "kind": "skill",
+      "name": "Brief",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-legal-compliance-check",
+      "kind": "skill",
+      "name": "Compliance Check",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-legal-legal-response",
+      "kind": "skill",
+      "name": "Legal Response",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-legal-legal-risk-assessment",
+      "kind": "skill",
+      "name": "Legal Risk Assessment",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-legal-meeting-briefing",
+      "kind": "skill",
+      "name": "Meeting Briefing",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-legal-review-contract",
+      "kind": "skill",
+      "name": "Review Contract",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-legal-signature-request",
+      "kind": "skill",
+      "name": "Signature Request",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-legal-triage-nda",
+      "kind": "skill",
+      "name": "Triage Nda",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-legal-vendor-check",
+      "kind": "skill",
+      "name": "Vendor Check",
+      "category": "legal",
+      "file": "kwp/legal.json"
+    },
+    {
+      "key": "kwp-marketing-brand-review",
+      "kind": "skill",
+      "name": "Brand Review",
+      "category": "marketing",
+      "file": "kwp/marketing.json"
+    },
+    {
+      "key": "kwp-marketing-campaign-plan",
+      "kind": "skill",
+      "name": "Campaign Plan",
+      "category": "marketing",
+      "file": "kwp/marketing.json"
+    },
+    {
+      "key": "kwp-marketing-competitive-brief",
+      "kind": "skill",
+      "name": "Competitive Brief",
+      "category": "marketing",
+      "file": "kwp/marketing.json"
+    },
+    {
+      "key": "kwp-marketing-content-creation",
+      "kind": "skill",
+      "name": "Content Creation",
+      "category": "marketing",
+      "file": "kwp/marketing.json"
+    },
+    {
+      "key": "kwp-marketing-draft-content",
+      "kind": "skill",
+      "name": "Draft Content",
+      "category": "marketing",
+      "file": "kwp/marketing.json"
+    },
+    {
+      "key": "kwp-marketing-email-sequence",
+      "kind": "skill",
+      "name": "Email Sequence",
+      "category": "marketing",
+      "file": "kwp/marketing.json"
+    },
+    {
+      "key": "kwp-marketing-performance-report",
+      "kind": "skill",
+      "name": "Performance Report",
+      "category": "marketing",
+      "file": "kwp/marketing.json"
+    },
+    {
+      "key": "kwp-marketing-seo-audit",
+      "kind": "skill",
+      "name": "Seo Audit",
+      "category": "marketing",
+      "file": "kwp/marketing.json"
+    },
+    {
+      "key": "kwp-operations-capacity-plan",
+      "kind": "skill",
+      "name": "Capacity Plan",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-operations-change-request",
+      "kind": "skill",
+      "name": "Change Request",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-operations-compliance-tracking",
+      "kind": "skill",
+      "name": "Compliance Tracking",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-operations-process-doc",
+      "kind": "skill",
+      "name": "Process Doc",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-operations-process-optimization",
+      "kind": "skill",
+      "name": "Process Optimization",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-operations-risk-assessment",
+      "kind": "skill",
+      "name": "Risk Assessment",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-operations-runbook",
+      "kind": "skill",
+      "name": "Runbook",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-operations-status-report",
+      "kind": "skill",
+      "name": "Status Report",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-operations-vendor-review",
+      "kind": "skill",
+      "name": "Vendor Review",
+      "category": "operations",
+      "file": "kwp/operations.json"
+    },
+    {
+      "key": "kwp-product-management-competitive-brief",
+      "kind": "skill",
+      "name": "Competitive Brief",
+      "category": "product-management",
+      "file": "kwp/product-management.json"
+    },
+    {
+      "key": "kwp-product-management-metrics-review",
+      "kind": "skill",
+      "name": "Metrics Review",
+      "category": "product-management",
+      "file": "kwp/product-management.json"
+    },
+    {
+      "key": "kwp-product-management-product-brainstorming",
+      "kind": "skill",
+      "name": "Product Brainstorming",
+      "category": "product-management",
+      "file": "kwp/product-management.json"
+    },
+    {
+      "key": "kwp-product-management-roadmap-update",
+      "kind": "skill",
+      "name": "Roadmap Update",
+      "category": "product-management",
+      "file": "kwp/product-management.json"
+    },
+    {
+      "key": "kwp-product-management-sprint-planning",
+      "kind": "skill",
+      "name": "Sprint Planning",
+      "category": "product-management",
+      "file": "kwp/product-management.json"
+    },
+    {
+      "key": "kwp-product-management-stakeholder-update",
+      "kind": "skill",
+      "name": "Stakeholder Update",
+      "category": "product-management",
+      "file": "kwp/product-management.json"
+    },
+    {
+      "key": "kwp-product-management-synthesize-research",
+      "kind": "skill",
+      "name": "Synthesize Research",
+      "category": "product-management",
+      "file": "kwp/product-management.json"
+    },
+    {
+      "key": "kwp-product-management-write-spec",
+      "kind": "skill",
+      "name": "Write Spec",
+      "category": "product-management",
+      "file": "kwp/product-management.json"
+    },
+    {
+      "key": "kwp-productivity-memory-management",
+      "kind": "skill",
+      "name": "Memory Management",
+      "category": "productivity",
+      "file": "kwp/productivity.json"
+    },
+    {
+      "key": "kwp-productivity-start",
+      "kind": "skill",
+      "name": "Start",
+      "category": "productivity",
+      "file": "kwp/productivity.json"
+    },
+    {
+      "key": "kwp-productivity-task-management",
+      "kind": "skill",
+      "name": "Task Management",
+      "category": "productivity",
+      "file": "kwp/productivity.json"
+    },
+    {
+      "key": "kwp-productivity-update",
+      "kind": "skill",
+      "name": "Update",
+      "category": "productivity",
+      "file": "kwp/productivity.json"
+    },
+    {
+      "key": "kwp-sales-account-context",
+      "kind": "skill",
+      "name": "Account Context",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-account-plan",
+      "kind": "skill",
+      "name": "Account Plan",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-account-research",
+      "kind": "skill",
+      "name": "Account Research",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-account-tiering",
+      "kind": "skill",
+      "name": "Account Tiering",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-call-prep",
+      "kind": "skill",
+      "name": "Call Prep",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-call-summary",
+      "kind": "skill",
+      "name": "Call Summary",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-close-plan",
+      "kind": "skill",
+      "name": "Close Plan",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-competitive-intelligence",
+      "kind": "skill",
+      "name": "Competitive Intelligence",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-create-an-asset",
+      "kind": "skill",
+      "name": "Create An Asset",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-crm-hygiene-check",
+      "kind": "skill",
+      "name": "Crm Hygiene Check",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-customer-health",
+      "kind": "skill",
+      "name": "Customer Health",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-customer-voice",
+      "kind": "skill",
+      "name": "Customer Voice",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-daily-briefing",
+      "kind": "skill",
+      "name": "Daily Briefing",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-deal-advance-gap",
+      "kind": "skill",
+      "name": "Deal Advance Gap",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-deal-review",
+      "kind": "skill",
+      "name": "Deal Review",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-deal-signals",
+      "kind": "skill",
+      "name": "Deal Signals",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-deal-slip-scenario",
+      "kind": "skill",
+      "name": "Deal Slip Scenario",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-draft-outreach",
+      "kind": "skill",
+      "name": "Draft Outreach",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-end-of-day",
+      "kind": "skill",
+      "name": "End Of Day",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-expansion-whitespace",
+      "kind": "skill",
+      "name": "Expansion Whitespace",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-forecast",
+      "kind": "skill",
+      "name": "Forecast",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-handle-objection",
+      "kind": "skill",
+      "name": "Handle Objection",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-inbox-sweep",
+      "kind": "skill",
+      "name": "Inbox Sweep",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-lead-triage",
+      "kind": "skill",
+      "name": "Lead Triage",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-log-activity",
+      "kind": "skill",
+      "name": "Log Activity",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-pipeline-review",
+      "kind": "skill",
+      "name": "Pipeline Review",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-renewal-radar",
+      "kind": "skill",
+      "name": "Renewal Radar",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-rep-context",
+      "kind": "skill",
+      "name": "Rep Context",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-route-lead",
+      "kind": "skill",
+      "name": "Route Lead",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-schedule-meeting",
+      "kind": "skill",
+      "name": "Schedule Meeting",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-setup",
+      "kind": "skill",
+      "name": "Setup",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-stakeholder-map",
+      "kind": "skill",
+      "name": "Stakeholder Map",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-team-pipeline",
+      "kind": "skill",
+      "name": "Team Pipeline",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-update-opportunity",
+      "kind": "skill",
+      "name": "Update Opportunity",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-weekly-wrap",
+      "kind": "skill",
+      "name": "Weekly Wrap",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-sales-win-loss-review",
+      "kind": "skill",
+      "name": "Win Loss Review",
+      "category": "sales",
+      "file": "kwp/sales.json"
+    },
+    {
+      "key": "kwp-small-business-ad-manager",
+      "kind": "skill",
+      "name": "Ad Manager",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-ap-processor",
+      "kind": "skill",
+      "name": "Ap Processor",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-brand-style",
+      "kind": "skill",
+      "name": "Brand Style",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-build-agent",
+      "kind": "skill",
+      "name": "Build Agent",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-build-connector",
+      "kind": "skill",
+      "name": "Build Connector",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-business-pulse",
+      "kind": "skill",
+      "name": "Business Pulse",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-call-list",
+      "kind": "skill",
+      "name": "Call List",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-canva-creator",
+      "kind": "skill",
+      "name": "Canva Creator",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-cash-flow-snapshot",
+      "kind": "skill",
+      "name": "Cash Flow Snapshot",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-close-month",
+      "kind": "skill",
+      "name": "Close Month",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-content-strategy",
+      "kind": "skill",
+      "name": "Content Strategy",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-contract-review",
+      "kind": "skill",
+      "name": "Contract Review",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-crm-autopilot",
+      "kind": "skill",
+      "name": "Crm Autopilot",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-grant-rfp-writer",
+      "kind": "skill",
+      "name": "Grant Rfp Writer",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-grow-pipeline",
+      "kind": "skill",
+      "name": "Grow Pipeline",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-growth-pulse",
+      "kind": "skill",
+      "name": "Growth Pulse",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-hiring-screener",
+      "kind": "skill",
+      "name": "Hiring Screener",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-inbox-manager",
+      "kind": "skill",
+      "name": "Inbox Manager",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-inventory-planner",
+      "kind": "skill",
+      "name": "Inventory Planner",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-invoice-chase",
+      "kind": "skill",
+      "name": "Invoice Chase",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-job-post-builder",
+      "kind": "skill",
+      "name": "Job Post Builder",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-lead-finder",
+      "kind": "skill",
+      "name": "Lead Finder",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-lead-triage",
+      "kind": "skill",
+      "name": "Lead Triage",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-marketing-monday",
+      "kind": "skill",
+      "name": "Marketing Monday",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-monday-brief",
+      "kind": "skill",
+      "name": "Monday Brief",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-month-end-prep",
+      "kind": "skill",
+      "name": "Month End Prep",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-outreach-composer",
+      "kind": "skill",
+      "name": "Outreach Composer",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-pay-the-bills",
+      "kind": "skill",
+      "name": "Pay The Bills",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-payroll-prep",
+      "kind": "skill",
+      "name": "Payroll Prep",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-plan-payroll",
+      "kind": "skill",
+      "name": "Plan Payroll",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-proposal-builder",
+      "kind": "skill",
+      "name": "Proposal Builder",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-reactivate",
+      "kind": "skill",
+      "name": "Reactivate",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-report-builder",
+      "kind": "skill",
+      "name": "Report Builder",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-report-pack",
+      "kind": "skill",
+      "name": "Report Pack",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-restock",
+      "kind": "skill",
+      "name": "Restock",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-review-reputation",
+      "kind": "skill",
+      "name": "Review Reputation",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-seo-ai-visibility",
+      "kind": "skill",
+      "name": "Seo Ai Visibility",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-smb-onboard",
+      "kind": "skill",
+      "name": "Smb Onboard",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-smb-router",
+      "kind": "skill",
+      "name": "Smb Router",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-social-content-engine",
+      "kind": "skill",
+      "name": "Social Content Engine",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-speed-to-lead",
+      "kind": "skill",
+      "name": "Speed To Lead",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-tax-prep",
+      "kind": "skill",
+      "name": "Tax Prep",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-tax-season-organizer",
+      "kind": "skill",
+      "name": "Tax Season Organizer",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "kwp-small-business-ticket-deflector",
+      "kind": "skill",
+      "name": "Ticket Deflector",
+      "category": "small-business",
+      "file": "kwp/small-business.json"
+    },
+    {
+      "key": "fsi-equity-research-catalyst-calendar",
+      "kind": "skill",
+      "name": "Catalyst Calendar",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-equity-research-earnings-analysis",
+      "kind": "skill",
+      "name": "Earnings Analysis",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-equity-research-earnings-preview",
+      "kind": "skill",
+      "name": "Earnings Preview",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-equity-research-idea-generation",
+      "kind": "skill",
+      "name": "Idea Generation",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-equity-research-initiating-coverage",
+      "kind": "skill",
+      "name": "Initiating Coverage",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-equity-research-model-update",
+      "kind": "skill",
+      "name": "Model Update",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-equity-research-morning-note",
+      "kind": "skill",
+      "name": "Morning Note",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-equity-research-sector-overview",
+      "kind": "skill",
+      "name": "Sector Overview",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-equity-research-thesis-tracker",
+      "kind": "skill",
+      "name": "Thesis Tracker",
+      "category": "equity-research",
+      "file": "fsi/equity-research.json"
+    },
+    {
+      "key": "fsi-financial-analysis-3-statement-model",
+      "kind": "skill",
+      "name": "3 Statement Model",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-audit-xls",
+      "kind": "skill",
+      "name": "Audit Xls",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-clean-data-xls",
+      "kind": "skill",
+      "name": "Clean Data Xls",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-competitive-analysis",
+      "kind": "skill",
+      "name": "Competitive Analysis",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-comps-analysis",
+      "kind": "skill",
+      "name": "Comps Analysis",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-dcf-model",
+      "kind": "skill",
+      "name": "Dcf Model",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-deck-refresh",
+      "kind": "skill",
+      "name": "Deck Refresh",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-ib-check-deck",
+      "kind": "skill",
+      "name": "Ib Check Deck",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-lbo-model",
+      "kind": "skill",
+      "name": "Lbo Model",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-ppt-template-creator",
+      "kind": "skill",
+      "name": "Ppt Template Creator",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-pptx-author",
+      "kind": "skill",
+      "name": "Pptx Author",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-financial-analysis-xlsx-author",
+      "kind": "skill",
+      "name": "Xlsx Author",
+      "category": "financial-analysis",
+      "file": "fsi/financial-analysis.json"
+    },
+    {
+      "key": "fsi-fund-admin-accrual-schedule",
+      "kind": "skill",
+      "name": "Accrual Schedule",
+      "category": "fund-admin",
+      "file": "fsi/fund-admin.json"
+    },
+    {
+      "key": "fsi-fund-admin-break-trace",
+      "kind": "skill",
+      "name": "Break Trace",
+      "category": "fund-admin",
+      "file": "fsi/fund-admin.json"
+    },
+    {
+      "key": "fsi-fund-admin-gl-recon",
+      "kind": "skill",
+      "name": "Gl Recon",
+      "category": "fund-admin",
+      "file": "fsi/fund-admin.json"
+    },
+    {
+      "key": "fsi-fund-admin-nav-tieout",
+      "kind": "skill",
+      "name": "Nav Tieout",
+      "category": "fund-admin",
+      "file": "fsi/fund-admin.json"
+    },
+    {
+      "key": "fsi-fund-admin-roll-forward",
+      "kind": "skill",
+      "name": "Roll Forward",
+      "category": "fund-admin",
+      "file": "fsi/fund-admin.json"
+    },
+    {
+      "key": "fsi-fund-admin-variance-commentary",
+      "kind": "skill",
+      "name": "Variance Commentary",
+      "category": "fund-admin",
+      "file": "fsi/fund-admin.json"
+    },
+    {
+      "key": "fsi-investment-banking-buyer-list",
+      "kind": "skill",
+      "name": "Buyer List",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-investment-banking-cim-builder",
+      "kind": "skill",
+      "name": "Cim Builder",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-investment-banking-datapack-builder",
+      "kind": "skill",
+      "name": "Datapack Builder",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-investment-banking-deal-tracker",
+      "kind": "skill",
+      "name": "Deal Tracker",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-investment-banking-merger-model",
+      "kind": "skill",
+      "name": "Merger Model",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-investment-banking-pitch-deck",
+      "kind": "skill",
+      "name": "Pitch Deck",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-investment-banking-process-letter",
+      "kind": "skill",
+      "name": "Process Letter",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-investment-banking-fsi-strip-profile",
+      "kind": "skill",
+      "name": "Fsi Strip Profile",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-investment-banking-teaser",
+      "kind": "skill",
+      "name": "Teaser",
+      "category": "investment-banking",
+      "file": "fsi/investment-banking.json"
+    },
+    {
+      "key": "fsi-operations-kyc-doc-parse",
+      "kind": "skill",
+      "name": "Kyc Doc Parse",
+      "category": "operations",
+      "file": "fsi/operations.json"
+    },
+    {
+      "key": "fsi-operations-kyc-rules",
+      "kind": "skill",
+      "name": "Kyc Rules",
+      "category": "operations",
+      "file": "fsi/operations.json"
+    },
+    {
+      "key": "fsi-private-equity-ai-readiness",
+      "kind": "skill",
+      "name": "Ai Readiness",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-dd-checklist",
+      "kind": "skill",
+      "name": "Dd Checklist",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-dd-meeting-prep",
+      "kind": "skill",
+      "name": "Dd Meeting Prep",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-deal-screening",
+      "kind": "skill",
+      "name": "Deal Screening",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-deal-sourcing",
+      "kind": "skill",
+      "name": "Deal Sourcing",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-ic-memo",
+      "kind": "skill",
+      "name": "Ic Memo",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-portfolio-monitoring",
+      "kind": "skill",
+      "name": "Portfolio Monitoring",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-returns-analysis",
+      "kind": "skill",
+      "name": "Returns Analysis",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-unit-economics",
+      "kind": "skill",
+      "name": "Unit Economics",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-private-equity-value-creation-plan",
+      "kind": "skill",
+      "name": "Value Creation Plan",
+      "category": "private-equity",
+      "file": "fsi/private-equity.json"
+    },
+    {
+      "key": "fsi-agent-earnings-reviewer",
+      "kind": "agent",
+      "name": "Earnings Reviewer",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-gl-reconciler",
+      "kind": "agent",
+      "name": "Gl Reconciler",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-kyc-screener",
+      "kind": "agent",
+      "name": "Kyc Screener",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-market-researcher",
+      "kind": "agent",
+      "name": "Market Researcher",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-meeting-prep-agent",
+      "kind": "agent",
+      "name": "Meeting Prep Agent",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-model-builder",
+      "kind": "agent",
+      "name": "Model Builder",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-month-end-closer",
+      "kind": "agent",
+      "name": "Month End Closer",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-pitch-agent",
+      "kind": "agent",
+      "name": "Pitch Agent",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-statement-auditor",
+      "kind": "agent",
+      "name": "Statement Auditor",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    },
+    {
+      "key": "fsi-agent-valuation-reviewer",
+      "kind": "agent",
+      "name": "Valuation Reviewer",
+      "category": "financial-agents",
+      "file": "fsi/financial-agents.json"
+    }
+  ]
+}

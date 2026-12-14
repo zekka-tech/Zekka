@@ -8,8 +8,7 @@ const { runTrackerService } = require('../services/run-tracker.service');
 const { agentMemoryService } = require('../services/agent-memory.service');
 const { getDatabaseSsl } = require('../config/database-ssl');
 const { createDefaultRegistry } = require('./tools');
-const { DockerSandbox } = require('./sandbox/docker-sandbox');
-const { PlaywrightBrowser } = require('./browser/playwright-browser');
+const { createToolBackends } = require('./backends');
 const { AgentRunner } = require('./agent-runner');
 const { extractJsonObject } = require('./parse-action');
 
@@ -98,11 +97,27 @@ class ZekkaOrchestrator {
     // Agent tooling + loop. Agents operate inside a sandboxed workspace; the
     // write tools are gated behind stage-level conflict detection (checkForConflicts).
     this.workspaceRoot = this.config.workspaceRoot || process.cwd();
+    // Tool backends (sandbox, browser, scraper, Docling, MCP, Activepieces) are
+    // selected from env in ./backends; explicit config instances win.
+    this.backends = createToolBackends({
+      logger: this.logger,
+      overrides: {
+        sandbox: this.config.sandbox,
+        browser: this.config.browser,
+        scraper: this.config.scraper,
+        documentConverter: this.config.documentConverter,
+        mcpManager: this.config.mcpManager
+      }
+    });
+    // Agent definitions (system prompt + tool allowlist) come from the registry;
+    // resolved lazily so constructing an orchestrator never touches the DB.
+    this._agentRegistry = options.agentRegistry || null;
     this.toolRegistry = options.toolRegistry
       || createDefaultRegistry({
         logger: this.logger,
         includeWrite: true,
-        includeExtended: true
+        includeExtended: true,
+        extraTools: this.backends.extraTools
       });
     this.agentRunner = options.agentRunner
       || new AgentRunner({
@@ -122,23 +137,17 @@ class ZekkaOrchestrator {
           // only runs at agent runtime) so agents can discover — never mutate —
           // the schema.
           dbQuery: (sql, params) => this.db.query(sql, params),
-          // code_exec runs through an isolated sandbox when one is wired:
-          // an explicit config.sandbox wins; otherwise AGENT_SANDBOX=docker
-          // selects the Docker isolate backend. Absent any sandbox, local
-          // execution stays OFF unless explicitly opted in (trusted/dev only).
-          sandbox: this.config.sandbox
-            || (process.env.AGENT_SANDBOX === 'docker'
-              ? new DockerSandbox({ logger: this.logger })
-              : null),
+          // code_exec runs through an isolated sandbox when one is wired
+          // (AGENT_SANDBOX=docker). Absent any sandbox, local execution stays
+          // OFF unless explicitly opted in (trusted/dev only).
+          sandbox: this.backends.sandbox,
           allowUnsafeLocalExec: process.env.AGENT_ALLOW_LOCAL_EXEC === 'true',
-          // Headless browser backend for the `browser` tool: config.browser wins;
-          // else AGENT_BROWSER=playwright selects Playwright (requires the
-          // optional playwright dep). Absent one, the tool uses its fetch-based
-          // read-only fallback.
-          browser: this.config.browser
-            || (process.env.AGENT_BROWSER === 'playwright'
-              ? new PlaywrightBrowser({ logger: this.logger })
-              : null)
+          // Headless browser for `browser` (AGENT_BROWSER); without one the
+          // tool uses its fetch-based read-only fallback.
+          browser: this.backends.browser,
+          // web_scrape backend (WEB_SCRAPER) and Docling for parse_document.
+          scraper: this.backends.scraper,
+          documentConverter: this.backends.documentConverter
         },
         // Cross-run memory for agents (recall at start, remember at finish).
         memoryStore: agentMemoryService
@@ -193,6 +202,15 @@ class ZekkaOrchestrator {
       this.logger.warn('⚠️  Ollama not available:', error.message);
     }
 
+    // Remote MCP servers: connect and expose their tools. A server that is down
+    // is logged and skipped; it never blocks startup.
+    const { mcpManager } = this.backends;
+    if (mcpManager && typeof this.toolRegistry.register === 'function') {
+      await mcpManager.connectAll();
+      const names = mcpManager.registerTools(this.toolRegistry);
+      if (names.length) this.logger.info(`✅ MCP tools registered: ${names.length}`);
+    }
+
     this.ready = true;
     this.logger.info('✅ Orchestrator ready');
   }
@@ -209,8 +227,9 @@ class ZekkaOrchestrator {
     const projectId = `proj-${uuidv4().substring(0, 8)}`;
 
     const {
-      name, requirements, storyPoints, budget
+      name, requirements, storyPoints, budget, agentAssignments, tenantId = null
     } = data;
+    if (agentAssignments) await this.assertAgentsExist(agentAssignments, tenantId);
 
     // Insert into database
     await this.db.query(
@@ -234,6 +253,8 @@ class ZekkaOrchestrator {
       requirements,
       storyPoints,
       budget,
+      ...(agentAssignments ? { agentAssignments } : {}),
+      ...(tenantId ? { tenantId } : {}),
       status: 'created',
       createdAt: new Date().toISOString()
     });
@@ -357,8 +378,12 @@ class ZekkaOrchestrator {
 
   async executeStage(projectId, stageInfo) {
     const {
-      number, name, complexity, agents: agentCount = 1
+      number, name, complexity, agents: defaultAgentCount = 1
     } = stageInfo;
+    // A project may assign registry agents to a stage ({ "<stage>": ["key", ...] });
+    // then one task runs per assigned agent instead of the default count.
+    const { agentKeys: assigned, tenantId } = await this._stagePlan(projectId, number);
+    const agentCount = assigned.length || defaultAgentCount;
 
     this.logger.info(`📍 Stage ${number}: ${name} (${agentCount} agents)`);
 
@@ -380,6 +405,7 @@ class ZekkaOrchestrator {
         projectId,
         stage: number,
         agentName,
+        agentKey: assigned[i] || null,
         model
       });
 
@@ -388,7 +414,7 @@ class ZekkaOrchestrator {
 
     // Run each agent's loop.
     for (const task of tasks) {
-      await this.executeTask(task.task_id, projectId, { complexity, stageName: name });
+      await this.executeTask(task.task_id, projectId, { complexity, stageName: name, tenantId });
     }
 
     // Detect + resolve conflicts between agents that touched the same files.
@@ -397,9 +423,23 @@ class ZekkaOrchestrator {
     this.logger.info(`✅ Stage ${number} completed`);
   }
 
+  /** Registry agents a project assigned to a stage, plus the project's tenant. */
+  async _stagePlan(projectId, stageNumber) {
+    try {
+      const ctx = await this.contextBus.getProjectContext(projectId);
+      const keys = ctx && ctx.agentAssignments && ctx.agentAssignments[String(stageNumber)];
+      return {
+        agentKeys: Array.isArray(keys) ? keys.filter((k) => typeof k === 'string' && k) : [],
+        tenantId: (ctx && ctx.tenantId) || null
+      };
+    } catch {
+      return { agentKeys: [], tenantId: null };
+    }
+  }
+
   async createTask(data) {
     const {
-      taskId, projectId, stage, agentName, model
+      taskId, projectId, stage, agentName, agentKey = null, model
     } = data;
 
     await this.db.query(
@@ -411,7 +451,7 @@ class ZekkaOrchestrator {
         stage,
         agentName,
         'pending',
-        JSON.stringify({ model })
+        JSON.stringify(agentKey ? { model, agentKey } : { model })
       ]
     );
 
@@ -447,6 +487,10 @@ class ZekkaOrchestrator {
       );
       const task = taskResult.rows[0];
       const goal = await this.buildTaskGoal(task, projectId, opts.stageName);
+      const agentKey = opts.agentKey || this._taskAgentKey(task);
+      const definition = agentKey
+        ? await this.resolveAgentDefinition(agentKey, opts.tenantId || null)
+        : null;
 
       // Open a durable, streamable run record. Agents in a stage run
       // sequentially, so binding onEvent on the shared runner per task is safe.
@@ -454,7 +498,7 @@ class ZekkaOrchestrator {
         taskId,
         projectId,
         tenantId: opts.tenantId || null,
-        agentKey: task.agent_name,
+        agentKey: agentKey || task.agent_name,
         agentName: task.agent_name,
         goal
       });
@@ -473,11 +517,13 @@ class ZekkaOrchestrator {
           taskId,
           projectId,
           tenantId: opts.tenantId || null,
-          agentKey: task.agent_name,
-          agentName: task.agent_name,
+          agentKey: agentKey || task.agent_name,
+          agentName: definition ? `${task.agent_name} (${definition.name})` : task.agent_name,
           stage: task.stage,
           complexity: opts.complexity,
-          goal
+          goal,
+          systemPrompt: definition ? definition.system_prompt : null,
+          allowedTools: definition ? definition.tools : null
         });
       } finally {
         this.agentRunner.onEvent = null;
@@ -531,6 +577,57 @@ class ZekkaOrchestrator {
 
       throw error;
     }
+  }
+
+  /** The registry agent a task was assigned (stored in input_data by createTask). */
+  _taskAgentKey(task) {
+    let input = task.input_data;
+    if (typeof input === 'string') {
+      try {
+        input = JSON.parse(input);
+      } catch {
+        input = null;
+      }
+    }
+    return (input && input.agentKey) || null;
+  }
+
+  get agentRegistry() {
+    if (!this._agentRegistry) {
+      this._agentRegistry = require('../services/agent-registry.service').agentRegistryService;
+    }
+    return this._agentRegistry;
+  }
+
+  /**
+   * Reject a project whose stage assignments name unknown agents, so the
+   * mistake surfaces at creation instead of mid-run.
+   * @param {Object<string, string[]>} agentAssignments
+   * @param {string|null} tenantId
+   */
+  async assertAgentsExist(agentAssignments, tenantId) {
+    const keys = [...new Set(Object.values(agentAssignments).flat())];
+    const found = await Promise.all(keys.map((key) => this.agentRegistry.getAgent(key, tenantId)));
+    const missing = keys.filter((_, i) => !found[i]);
+    if (missing.length) {
+      const err = new Error(`unknown or inactive agent(s): ${missing.join(', ')}`);
+      err.statusCode = 400;
+      throw err;
+    }
+  }
+
+  /**
+   * Resolve a registry agent (tenant-scoped first, then global). An explicitly
+   * assigned key that does not exist fails the task rather than silently
+   * running an unconfigured agent.
+   * @returns {Promise<Object>} agent definition row
+   */
+  async resolveAgentDefinition(agentKey, tenantId) {
+    const definition = await this.agentRegistry.getAgent(agentKey, tenantId);
+    if (!definition) {
+      throw new Error(`agent "${agentKey}" is not registered or not active`);
+    }
+    return definition;
   }
 
   /**
@@ -723,6 +820,9 @@ Choose exactly one task to keep. Reply with a single JSON object:
     if (this.modelClient) {
       await this.modelClient.close();
     }
+
+    // Release tool backends (shared browser, MCP sessions).
+    await this.backends.close();
 
     await this.db.end();
     this.ready = false;

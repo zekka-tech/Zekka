@@ -45,6 +45,7 @@ COPY src ./src
 COPY migrations ./migrations
 COPY scripts ./scripts
 COPY public ./public
+COPY agent-templates ./agent-templates
 
 # Build TypeScript and prepare for production
 RUN npm run build
@@ -94,6 +95,7 @@ COPY --from=builder --chown=nodejs:nodejs /app/dist ./dist
 COPY --from=builder --chown=nodejs:nodejs /app/src ./src
 COPY --from=builder --chown=nodejs:nodejs /app/migrations ./migrations
 COPY --from=builder --chown=nodejs:nodejs /app/public ./public
+COPY --from=builder --chown=nodejs:nodejs /app/agent-templates ./agent-templates
 COPY --from=frontend-builder --chown=nodejs:nodejs /frontend/dist ./frontend/dist
 COPY --from=builder --chown=nodejs:nodejs /app/package*.json ./
 

@@ -5,7 +5,21 @@
 
 const Joi = require('joi');
 
+// Registry agents per orchestration stage: { "<stage number>": ["agent-key", ...] }
+const agentAssignments = Joi.object()
+  .pattern(
+    /^\d{1,2}$/,
+    Joi.array()
+      .items(Joi.string().pattern(/^[a-z0-9][a-z0-9-]{0,98}[a-z0-9]$/))
+      .min(1)
+      .max(10)
+  )
+  .max(20)
+  .messages({ 'object.unknown': 'agentAssignments keys must be stage numbers' });
+
 const projectSchemas = {
+  agentAssignments,
+
   // Create project
   createProject: Joi.object({
     name: Joi.string().min(1).max(255).required()

@@ -20,14 +20,19 @@ const { dbIntrospectTool } = require('./db-introspect.tool');
 const { packageInstallTool } = require('./package-install.tool');
 const { browserTool } = require('./browser.tool');
 const { codeExecTool } = require('./code-exec.tool');
+const { webScrapeTool } = require('./web-scrape.tool');
+const { parseDocumentTool } = require('./parse-document.tool');
 
 /**
  * @param {Object} [options]
  * @param {Object} [options.logger]
  * @param {boolean} [options.includeWrite=false] - Also register write_file + git.
  * @param {boolean} [options.includeExtended=false] - Also register the extended
- *   tool surface: web_fetch (read-only), db_introspect (read-only), and
- *   package_install (write — gated with the write tools).
+ *   tool surface: web_fetch, web_scrape, parse_document, db_introspect, browser
+ *   (all read-only), plus package_install and code_exec (gated with the write
+ *   tools).
+ * @param {Array<Object>} [options.extraTools] - Additional tool definitions
+ *   (e.g. Activepieces flows); typically `restricted` so agents need a grant.
  * @returns {ToolRegistry}
  */
 function createDefaultRegistry(options = {}) {
@@ -42,6 +47,8 @@ function createDefaultRegistry(options = {}) {
   if (options.includeExtended) {
     // Read-only extended tools are always safe to expose.
     registry.register(webFetchTool);
+    registry.register(webScrapeTool); // Scrapling/Firecrawl backend, fetch fallback
+    registry.register(parseDocumentTool); // needs a Docling backend
     registry.register(dbIntrospectTool);
     registry.register(browserTool); // read-only by default (fetch-based)
     // Mutating / powerful tools only alongside the write set.
@@ -49,6 +56,9 @@ function createDefaultRegistry(options = {}) {
       registry.register(packageInstallTool);
       registry.register(codeExecTool); // secure-by-default (needs a sandbox)
     }
+  }
+  for (const tool of options.extraTools || []) {
+    registry.register(tool);
   }
   return registry;
 }
@@ -65,5 +75,7 @@ module.exports = {
   dbIntrospectTool,
   packageInstallTool,
   browserTool,
-  codeExecTool
+  codeExecTool,
+  webScrapeTool,
+  parseDocumentTool
 };

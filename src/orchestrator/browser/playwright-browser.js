@@ -38,6 +38,7 @@ class PlaywrightBrowser {
     this._browser = null;
     this.launchOptions = options.launchOptions || { headless: true };
     this.navTimeoutMs = options.navTimeoutMs || DEFAULT_TIMEOUT_MS;
+    this.actions = ['read', 'links', 'click'];
   }
 
   _module() {

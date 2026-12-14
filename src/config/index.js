@@ -8,6 +8,8 @@
 const joi = require('joi');
 require('dotenv').config({ quiet: true });
 const logger = require('../utils/logger');
+const { parseMcpServers } = require('../orchestrator/integrations/mcp-client-manager');
+const { parseActivepiecesFlows } = require('../orchestrator/integrations/activepieces-flows');
 
 function parseAllowedOrigins(value) {
   return value
@@ -215,6 +217,60 @@ const envSchema = joi
     DEFAULT_MODEL: joi.string().default('ollama'),
 
     MAX_CONCURRENT_AGENTS: joi.number().default(10),
+
+    // Agent tool integrations (selected in src/orchestrator/backends.js)
+    AGENT_SANDBOX: joi.string().valid('', 'docker').default(''),
+
+    AGENT_BROWSER: joi.string().lowercase()
+      .valid('', 'none', 'playwright', 'agent-tools', 'browser-use').default(''),
+
+    AGENT_TOOLS_URL: joi.string().uri({ scheme: ['http', 'https'] }).allow('').default('')
+      .when('AGENT_BROWSER', {
+        is: joi.valid('agent-tools', 'browser-use'),
+        then: joi.required().disallow(''),
+        otherwise: joi.optional()
+      })
+      .messages({ 'any.invalid': 'AGENT_TOOLS_URL is required when AGENT_BROWSER=agent-tools' }),
+
+    AGENT_TOOLS_TOKEN: joi.string().allow('').default(''),
+
+    AGENT_TOOLS_TIMEOUT_MS: joi.number().integer().min(1000).allow('').default(60000),
+
+    WEB_SCRAPER: joi.string().lowercase()
+      .valid('auto', 'scrapling', 'firecrawl', 'none').default('auto'),
+
+    FIRECRAWL_API_KEY: joi.string().allow('').default('')
+      .when('WEB_SCRAPER', {
+        is: 'firecrawl',
+        then: joi.required().disallow(''),
+        otherwise: joi.optional()
+      }),
+
+    FIRECRAWL_API_URL: joi.string().uri({ scheme: ['http', 'https'] }).allow('').default(''),
+
+    DOCLING_SERVE_URL: joi.string().uri({ scheme: ['http', 'https'] }).allow('').default(''),
+
+    DOCLING_API_KEY: joi.string().allow('').default(''),
+
+    DOCLING_TIMEOUT_MS: joi.number().integer().min(1000).allow('').default(120000),
+
+    SOURCE_UPLOAD_MAX_BYTES: joi.number().integer().min(1024).allow('').default(26214400),
+
+    // JSON arrays; parsed with the same validators the runtime uses so a typo
+    // fails at boot with a precise message.
+    MCP_SERVERS: joi.string().allow('').default('')
+      .custom((value) => {
+        parseMcpServers(value); // throws → reported as any.custom with the parser's message
+        return value;
+      }),
+
+    ACTIVEPIECES_FLOWS: joi.string().allow('').default('')
+      .custom((value) => {
+        parseActivepiecesFlows(value); // throws → reported as any.custom with the parser's message
+        return value;
+      }),
+
+    AGENT_REGISTRY_GLOBAL_WRITES: joi.boolean().default(false),
 
     // Model Configuration
     ARBITRATOR_MODEL: joi.string().default('claude-sonnet-4-5'),

@@ -4,12 +4,44 @@
  */
 
 const express = require('express');
+const multer = require('multer');
 
 const router = express.Router();
 const sourcesController = require('../controllers/sources.controller');
 const { asyncHandler } = require('../middleware/error-handler.middleware');
 const { authenticate } = require('../middleware/auth');
 const { optionalTenantContext } = require('../middleware/tenant-context');
+const {
+  sourceUploadFileFilter,
+  DEFAULT_MAX_UPLOAD_BYTES
+} = require('../utils/source-upload');
+const { AppError } = require('../utils/errors');
+
+const maxUploadBytes = Number.parseInt(process.env.SOURCE_UPLOAD_MAX_BYTES, 10)
+  || DEFAULT_MAX_UPLOAD_BYTES;
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: maxUploadBytes, files: 1, fields: 20 },
+  fileFilter: sourceUploadFileFilter
+});
+
+/** Single optional `file` part; multer limit errors become 4xx, not 500. */
+function uploadSourceFile(req, res, next) {
+  upload.single('file')(req, res, (err) => {
+    if (!err) return next();
+    if (err instanceof multer.MulterError) {
+      const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+      return next(new AppError(
+        err.code === 'LIMIT_FILE_SIZE'
+          ? `File exceeds the ${maxUploadBytes}-byte upload limit`
+          : `Invalid upload: ${err.message}`,
+        status
+      ));
+    }
+    return next(err);
+  });
+}
 
 // Apply authentication to all source routes
 router.use(authenticate);
@@ -24,9 +56,11 @@ router.get('/', asyncHandler(sourcesController.listSources));
 
 /**
  * @route   POST /api/v1/sources
- * @desc    Create a source (text/url/github/database/api, or uploaded file text)
+ * @desc    Create a source: JSON (text/url/github/database/api) or multipart
+ *          with a `file` part. Text files are stored as-is; PDF/Office/scans
+ *          are converted to markdown via Docling (DOCLING_SERVE_URL).
  */
-router.post('/', asyncHandler(sourcesController.uploadSource));
+router.post('/', uploadSourceFile, asyncHandler(sourcesController.uploadSource));
 
 // NOTE: the static /search segment MUST be declared before the parameterised
 // /:id route or Express would match it as id="search".

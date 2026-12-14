@@ -14,8 +14,12 @@
 const Fuse = require('fuse.js');
 const { v4: uuidv4 } = require('uuid');
 const { pool } = require('../config/database');
+const { classifySourceUpload } = require('../utils/source-upload');
+const { createDocumentConverter } = require('../orchestrator/integrations/docling-client');
 
 const SOURCE_TYPES = ['file', 'url', 'text', 'github', 'database', 'api'];
+// Matches the API's content limit for text sources.
+const MAX_CONTENT_CHARS = 1_000_000;
 
 const generateId = () => {
   try {
@@ -26,6 +30,58 @@ const generateId = () => {
 };
 
 class SourceService {
+  /**
+   * @param {Object} [options]
+   * @param {Object|null} [options.documentConverter] - Docling client used to
+   *   turn binary uploads (PDF, Office, scans) into markdown
+   */
+  constructor(options = {}) {
+    this.documentConverter = options.documentConverter || null;
+  }
+
+  /**
+   * Turn an uploaded file into storable text. Text files are stored as UTF-8;
+   * binary documents are converted to markdown via Docling.
+   * @returns {Promise<{ content: string, extraction: Object }>}
+   */
+  async extractFileContent(file) {
+    const classified = classifySourceUpload(file);
+    if (classified.kind === 'text') {
+      return { content: classified.text, extraction: { engine: 'utf8' } };
+    }
+    if (!this.documentConverter) {
+      const err = new Error(
+        `${classified.extension} documents need a converter: configure DOCLING_SERVE_URL `
+        + 'or upload a text format'
+      );
+      err.statusCode = 415;
+      throw err;
+    }
+    let result;
+    try {
+      result = await this.documentConverter.convert({
+        buffer: file.buffer,
+        filename: file.originalname,
+        contentType: file.mimetype
+      });
+    } catch (convertError) {
+      const err = new Error(`Could not extract text from ${file.originalname}: ${convertError.message}`);
+      err.statusCode = 422;
+      throw err;
+    }
+    const truncated = result.markdown.length > MAX_CONTENT_CHARS;
+    return {
+      content: truncated ? result.markdown.slice(0, MAX_CONTENT_CHARS) : result.markdown,
+      extraction: {
+        engine: result.engine,
+        status: result.status,
+        format: 'markdown',
+        truncated,
+        ...(result.processingTimeS !== null ? { processingTimeS: result.processingTimeS } : {})
+      }
+    };
+  }
+
   /**
    * Resolve a project the user may access (owner or active member), optionally
    * constrained to a tenant. Returns the project row or null.
@@ -128,11 +184,17 @@ class SourceService {
 
     const resolvedType = SOURCE_TYPES.includes(type) ? type : 'text';
     const resolvedName = name || file?.originalname || `${resolvedType}-source`;
-    const resolvedContent = file?.buffer ? file.buffer.toString('utf8') : content;
+    const extracted = file ? await this.extractFileContent(file) : null;
+    const resolvedContent = extracted ? extracted.content : content;
     const resolvedMeta = {
       ...metadata,
       ...(file
-        ? { originalName: file.originalname, mimeType: file.mimetype, size: file.size }
+        ? {
+          originalName: file.originalname,
+          mimeType: file.mimetype,
+          size: file.size,
+          extraction: extracted.extraction
+        }
         : {})
     };
 
@@ -280,7 +342,9 @@ let sourceServiceInstance = null;
 
 function getSourceService() {
   if (!sourceServiceInstance) {
-    sourceServiceInstance = new SourceService();
+    sourceServiceInstance = new SourceService({
+      documentConverter: createDocumentConverter(process.env)
+    });
   }
   return sourceServiceInstance;
 }

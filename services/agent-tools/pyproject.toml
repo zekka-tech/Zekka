@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zekka-agent-tools"
+version = "1.0.0"
+description = "Zekka agent tools sidecar: Scrapling scraping and browser-use browsing behind an authenticated HTTP API"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+# Exact pins: this service executes model-written browser code, so upgrades are
+# deliberate (review the upstream changelog, re-run the suite, bump here).
+dependencies = [
+  "fastapi==0.165.0",
+  "uvicorn[standard]==0.54.0",
+  "httpx==0.29.0",
+  "scrapling[rag]==0.5.1",
+  "browser-use==1.0.9",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+]
+
+[tool.setuptools]
+packages = ["agent_tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "BLE", "UP", "S", "ASYNC", "RUF100"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "ASYNC109"]  # fakes mirror upstream signatures
