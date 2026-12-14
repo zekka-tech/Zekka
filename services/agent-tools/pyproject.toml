@@ -11,7 +11,7 @@ license = { text = "MIT" }
 # Exact pins: this service executes model-written browser code, so upgrades are
 # deliberate (review the upstream changelog, re-run the suite, bump here).
 dependencies = [
-  "fastapi==0.165.0",
+  "fastapi==0.167.0",
   "uvicorn[standard]==0.54.0",
   "httpx==0.29.0",
   "scrapling[rag]==0.5.1",
