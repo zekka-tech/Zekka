@@ -1,4 +1,5 @@
-import "@testing-library/jest-dom";
+// jest-dom 7: the Vitest entry registers the matchers and augments Vitest's Assertion type.
+import "@testing-library/jest-dom/vitest";
 import { configureAxe } from "vitest-axe";
 
 // Configure axe with WCAG 2.1 AA rules

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🐛 Fixed — restore a green `main` after the grouped dev-dependency bumps
+- Backend `npm ci` failed with `ERESOLVE`: ESLint 10 is outside
+  `eslint-plugin-import`'s peer range (≤ 9), and that plugin is required by
+  `eslint.config.js`. ESLint and `@eslint/js` are held on 9.x.
+- Every backend Jest suite failed to load: `@faker-js/faker` 10 is ESM-only
+  and `tests/setup.js` loads it with `require()`. Held on 9.x (ships CJS).
+- Frontend type-check failed under `@testing-library/jest-dom` 7: the test
+  setup now imports the Vitest entry (`@testing-library/jest-dom/vitest`).
+- ESLint 10's `no-useless-assignment` flagged a dead initialiser in
+  `CommandPalette.tsx`.
+- CI, security and release workflows run on Node 22 (the version the
+  production image ships), as Vitest 5, jsdom 31 and jest-dom 7 require it.
+  The dev frontend image moves from `node:21` to `node:22`.
+- Dependabot holds the ESLint and faker majors (with reasons), like the
+  existing TypeScript hold, so grouped PRs stop re-breaking `npm ci`.
+
+### 🔒 Security
+- Backend production audit: in-range fixes for 1 critical and several
+  high-severity advisories (incl. Engine.IO DoS GHSA-v775-f652-7rv6).
+- Frontend production audit: `react-router(-dom)` 7.18.7, `zod` 4.6.7, and
+  overrides for `ws` ≥ 8.23 and `follow-redirects` ≥ 1.16.2.
+
 ## [3.4.2] - 2026-10-12
 
 ### ✨ Added — Stripe billing config wiring
