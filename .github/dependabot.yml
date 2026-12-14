@@ -18,6 +18,15 @@ updates:
       # resolve at npm ci). Lift once typescript-eslint ships TS-7 support.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # eslint-plugin-import (required by eslint.config.js) peers cap at ESLint 9;
+      # ESLint 10 makes npm ci fail with ERESOLVE. Lift once it supports v10.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      # faker 10 is ESM-only; the Jest suite loads it with require() via tests/setup.js.
+      - dependency-name: "@faker-js/faker"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-dependencies:
         dependency-type: "development"

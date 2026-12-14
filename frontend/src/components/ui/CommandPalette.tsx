@@ -209,7 +209,6 @@ export const CommandPalette = ({ isDark, onThemeToggle }: CommandPaletteProps) =
       // Handle keyboard shortcuts (G+D, G+P, C+P) when palette is closed
       if (!isOpen && !search) {
         const key = e.key.toLowerCase()
-        let shortcutCommand = null
 
         // Track G+D (Go to Dashboard) or G+P (Go to Projects)
         if (key === 'g' && !e.ctrlKey && !e.metaKey) {
@@ -219,7 +218,7 @@ export const CommandPalette = ({ isDark, onThemeToggle }: CommandPaletteProps) =
         }
 
         if (lastKeyPress === 'g' && (key === 'd' || key === 'p')) {
-          shortcutCommand = key === 'd'
+          const shortcutCommand = key === 'd'
             ? filteredCommands.find(c => c.id === 'nav-dashboard')
             : filteredCommands.find(c => c.id === 'nav-projects')
           if (shortcutCommand) {
@@ -236,7 +235,7 @@ export const CommandPalette = ({ isDark, onThemeToggle }: CommandPaletteProps) =
         }
 
         if (lastKeyPress === 'c' && key === 'p') {
-          shortcutCommand = filteredCommands.find(c => c.id === 'action-new-project')
+          const shortcutCommand = filteredCommands.find(c => c.id === 'action-new-project')
           if (shortcutCommand) {
             shortcutCommand.action()
             return
