@@ -72,7 +72,10 @@ class AgentRunner {
   }
 
   /**
-   * @param {Object} task - { taskId, projectId, agentName, goal, complexity, stage }
+   * @param {Object} task - { taskId, projectId, agentName, goal, complexity, stage,
+   *   systemPrompt?, allowedTools? } — systemPrompt/allowedTools come from the
+   *   agent's registry definition; allowedTools filters the tool catalogue
+   *   (see ToolRegistry.isPermitted).
    * @returns {Promise<{
    *   status: 'completed'|'failed'|'budget_exhausted'|'max_steps'|'no_progress',
    *   reason: string, steps: number, result: *, filesWritten: string[], memory: Array
@@ -82,6 +85,7 @@ class AgentRunner {
     const memory = [];
     const filesWritten = [];
     const recentSignatures = [];
+    const tools = this._toolsFor(task);
 
     // Seed cross-run memory relevant to this goal, if a store is wired.
     if (this.memoryStore && typeof this.memoryStore.recall === 'function') {
@@ -115,7 +119,7 @@ class AgentRunner {
       // --- PLAN ---
       await this._event('plan', step, { agentName: task.agentName });
       const model = await this._selectModel(task);
-      const prompt = buildAgentPrompt(task, this.toolRegistry.describe(), memory);
+      const prompt = buildAgentPrompt(task, tools, memory);
 
       let text;
       try {
@@ -152,11 +156,9 @@ class AgentRunner {
 
       // --- ACT ---
       await this._event('act', step, { tool: action.tool, payload: action.args });
-      const observation = await this.toolRegistry.invoke(
-        action.tool,
-        action.args,
-        this.toolContext
-      );
+      const observation = this._permits(task, action.tool)
+        ? await this.toolRegistry.invoke(action.tool, action.args, this.toolContext)
+        : { ok: false, error: `tool "${action.tool}" is not available to this agent` };
 
       // --- OBSERVE ---
       await this._event('observe', step, {
@@ -188,6 +190,21 @@ class AgentRunner {
     return this._terminate('max_steps', `hit MAX_STEPS (${this.maxSteps})`, {
       task, step: this.maxSteps, memory, filesWritten
     });
+  }
+
+  /** The tool catalogue this task's agent may see (allowlist-aware registries). */
+  _toolsFor(task) {
+    if (typeof this.toolRegistry.describeFor === 'function') {
+      return this.toolRegistry.describeFor(task.allowedTools);
+    }
+    return this.toolRegistry.describe();
+  }
+
+  /** Unknown tools pass through so the registry reports them as unknown. */
+  _permits(task, toolName) {
+    if (typeof this.toolRegistry.isPermitted !== 'function') return true;
+    if (typeof this.toolRegistry.has === 'function' && !this.toolRegistry.has(toolName)) return true;
+    return this.toolRegistry.isPermitted(toolName, task.allowedTools);
   }
 
   async _overBudget(projectId) {

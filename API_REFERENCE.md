@@ -14,9 +14,11 @@ Complete API documentation for Zekka Framework - Multi-Agent AI Orchestration Pl
 3. [Projects](#projects)
 4. [Costs](#costs)
 5. [Metrics](#metrics)
-6. [WebSocket Events](#websocket-events)
-7. [Error Codes](#error-codes)
-8. [Rate Limits](#rate-limits)
+6. [Agent Templates](#agent-templates)
+7. [Sources (file uploads)](#sources-file-uploads)
+8. [WebSocket Events](#websocket-events)
+9. [Error Codes](#error-codes)
+10. [Rate Limits](#rate-limits)
 
 ---
 
@@ -187,6 +189,10 @@ Create a new AI orchestration project.
   "budget": {
     "daily": 50,
     "monthly": 1000
+  },
+  "agentAssignments": {
+    "3": ["kwp-engineering-architecture"],
+    "8": ["kwp-engineering-testing-strategy", "kwp-engineering-code-review"]
   }
 }
 ```
@@ -198,6 +204,12 @@ Create a new AI orchestration project.
 - `budget` (object, optional): Budget constraints
   - `daily` (number): Daily budget in USD
   - `monthly` (number): Monthly budget in USD
+- `agentAssignments` (object, optional): Registry agents per stage number
+  (max 20 stages, 1–10 agent keys each). A stage with an assignment runs one
+  task per listed agent, each using that agent's system prompt and tool
+  allowlist; unassigned stages keep the default agents. Keys are resolved in
+  the request's tenant scope (`X-Tenant-Id`) and then globally. Unknown or
+  inactive keys → `400`.
 
 **Response:** `201 Created`
 ```json
@@ -446,6 +458,108 @@ Retrieve comprehensive system metrics and statistics.
   }
 }
 ```
+
+---
+
+## Agent Templates
+
+Ready-made agent definitions imported from Anthropic's Apache-2.0
+[knowledge-work](https://github.com/anthropics/knowledge-work-plugins) and
+[financial-services](https://github.com/anthropics/financial-services)
+plugins (≈180 knowledge-work skills, ≈50 financial skills, 10 end-to-end
+financial agents). All endpoints require authentication; send `X-Tenant-Id`
+to work in a tenant scope. See `docs/AGENT_INTEGRATIONS.md`.
+
+### List Templates
+
+**Endpoint:** `GET /api/v1/agent-registry/templates?category=legal&kind=skill&q=contract`
+
+- `category` (optional): plugin category, e.g. `legal`, `engineering`, `financial-agents`
+- `kind` (optional): `skill` | `agent`
+- `q` (optional): case-insensitive match on key, name or description
+
+**Response:** `200 OK`
+```json
+{
+  "success": true,
+  "count": 1,
+  "data": [{
+    "key": "kwp-legal-review-contract",
+    "kind": "skill",
+    "name": "Review Contract",
+    "category": "legal",
+    "description": "Review a contract against your organization's negotiation playbook…",
+    "tier": 3,
+    "capabilities": ["legal", "review-contract"],
+    "tools": ["read_file", "search_code", "web_fetch", "web_scrape", "parse_document", "browser"],
+    "promptChars": 17137,
+    "source": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "sha": "ac1fedc80c3113d3e2dee55b7c5a17ff887d0c25",
+      "path": "legal/skills/review-contract/SKILL.md",
+      "url": "https://github.com/anthropics/knowledge-work-plugins/blob/…",
+      "license": "Apache-2.0"
+    }
+  }]
+}
+```
+
+### List Template Categories
+
+**Endpoint:** `GET /api/v1/agent-registry/templates/categories` →
+`{ "success": true, "data": [{ "category": "legal", "count": 9 }, …] }`
+
+### Get Template
+
+**Endpoint:** `GET /api/v1/agent-registry/templates/:key` — the full template
+including `systemPrompt`. `404` when the key is unknown.
+
+### Install Template
+
+Registers the template as a versioned agent in the agent registry.
+
+**Endpoint:** `POST /api/v1/agent-registry/templates/:key/install`
+
+**Request Body (all optional):**
+```json
+{ "agentKey": "acme-contract-reviewer", "name": "Contract Reviewer", "model": null }
+```
+
+**Authorization:**
+- With `X-Tenant-Id`: installs into that tenant; requires the tenant `admin` (or `owner`) role.
+- Without a tenant: a global install, allowed only when the operator sets
+  `AGENT_REGISTRY_GLOBAL_WRITES=true` (single-tenant deployments); otherwise `403`.
+  The same rule applies to `POST /api/v1/agent-registry` and
+  `DELETE /api/v1/agent-registry/:key/:version`.
+
+**Response:** `201 Created` with the registry agent definition (as returned by
+`GET /api/v1/agent-registry/:key`). Installing again creates a new version.
+
+---
+
+## Sources (file uploads)
+
+**Endpoint:** `POST /api/v1/sources` (`multipart/form-data`)
+
+Fields: `projectId` (required), `name`, `type`, `metadata` (JSON string), and
+one `file` part (max `SOURCE_UPLOAD_MAX_BYTES`, default 25 MB).
+
+- Text and code files (`.txt`, `.md`, `.csv`, `.json`, `.html`, source code…)
+  must be valid UTF-8 and are stored verbatim.
+- Documents (`.pdf`, `.docx`, `.pptx`, `.xlsx`, `.png`, `.jpg`, `.tiff`, `.bmp`,
+  `.webp`) must match their file signature and are converted to markdown by
+  Docling (`DOCLING_SERVE_URL`); `metadata.extraction` records the engine and
+  status.
+
+| Status | Meaning |
+|--------|---------|
+| `201` | Source created |
+| `400` | Missing `projectId`, invalid `metadata` JSON, empty file |
+| `413` | File larger than the upload limit |
+| `415` | Unsupported type, content/extension mismatch, invalid UTF-8, or a document upload with no Docling configured |
+| `422` | Docling could not extract text from the document |
+
+JSON bodies (text/url/github/database/api sources) work as before.
 
 ---
 

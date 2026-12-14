@@ -16,6 +16,8 @@ const config = require('./config');
 // Middleware
 const { apiLimiter, createProjectLimiter } = require('./middleware/rateLimit');
 const { optionalAuth } = require('./middleware/auth');
+const { optionalTenantContext } = require('./middleware/tenant-context');
+const projectSchemas = require('./schemas/projects.schema');
 const {
   metricsMiddleware,
   getMetrics,
@@ -256,17 +258,24 @@ app.post(
   apiLimiter,
   createProjectLimiter,
   optionalAuth,
+  optionalTenantContext,
   idempotency(),
   async (req, res) => {
     try {
       const {
-        name, requirements, storyPoints, budget
+        name, requirements, storyPoints, budget, agentAssignments
       } = req.body;
 
       if (!name || !requirements || !Array.isArray(requirements)) {
         return res.status(400).json({
           error: 'Missing required fields: name, requirements (array)'
         });
+      }
+      if (agentAssignments !== undefined) {
+        const { error: assignmentError } = projectSchemas.agentAssignments.validate(agentAssignments);
+        if (assignmentError) {
+          return res.status(400).json({ error: `agentAssignments: ${assignmentError.message}` });
+        }
       }
 
       const project = await orchestrator.createProject({
@@ -277,6 +286,8 @@ app.post(
           daily: parseFloat(process.env.DAILY_BUDGET) || 50,
           monthly: parseFloat(process.env.MONTHLY_BUDGET) || 1000
         },
+        agentAssignments,
+        tenantId: req.tenant?.id ?? null,
         userId: req.user?.userId
       });
 
@@ -291,6 +302,9 @@ app.post(
       logger.info(`Project created: ${project.projectId}`);
       return res.status(201).json(project);
     } catch (error) {
+      if (error.statusCode >= 400 && error.statusCode < 500) {
+        return res.status(error.statusCode).json({ error: error.message });
+      }
       logger.error('Error creating project:', error);
       return res.status(500).json({ error: error.message });
     }

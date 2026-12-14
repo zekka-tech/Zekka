@@ -63,6 +63,7 @@ import ZekkaOrchestrator = require('./orchestrator/orchestrator');
 // Middleware
 import { apiLimiter, createProjectLimiter } from './middleware/rateLimit';
 import { optionalAuth } from './middleware/auth';
+import { optionalTenantContext } from './middleware/tenant-context';
 import {
   metricsMiddleware,
   getMetrics,
@@ -73,6 +74,7 @@ import websocket = require('./middleware/websocket');
 import { csrfTokenGenerator, csrfTokenValidator } from './middleware/csrf';
 import { createCsrfRouteGuard } from './middleware/csrf-route-guard';
 import { idempotency } from './middleware/idempotency';
+import projectSchemas = require('./schemas/projects.schema');
 
 // API Routes
 import projectsRoutes = require('./routes/projects.routes');
@@ -516,17 +518,24 @@ app.post(
   apiLimiter,
   createProjectLimiter,
   optionalAuth,
+  optionalTenantContext as express.RequestHandler,
   idempotency() as express.RequestHandler,
   async (req: express.Request, res: express.Response) => {
     try {
       const {
-        name, requirements, storyPoints, budget
+        name, requirements, storyPoints, budget, agentAssignments
       } = req.body;
 
       if (!name || !requirements || !Array.isArray(requirements)) {
         return res.status(400).json({
           error: 'Missing required fields: name, requirements (array)'
         });
+      }
+      if (agentAssignments !== undefined) {
+        const { error: assignmentError } = projectSchemas.agentAssignments.validate(agentAssignments);
+        if (assignmentError) {
+          return res.status(400).json({ error: `agentAssignments: ${assignmentError.message}` });
+        }
       }
 
       if (!orchestrator) {
@@ -541,6 +550,8 @@ app.post(
           daily: parseFloat(process.env['DAILY_BUDGET'] || '') || 50,
           monthly: parseFloat(process.env['MONTHLY_BUDGET'] || '') || 1000
         },
+        agentAssignments,
+        tenantId: req.tenant?.id ?? null,
         userId: req.user?.userId
       });
 
@@ -553,6 +564,10 @@ app.post(
       logger.info(`📋 Project created: ${project.projectId}`);
       return res.status(201).json(project);
     } catch (error) {
+      const status = (error as { statusCode?: number }).statusCode;
+      if (status && status >= 400 && status < 500) {
+        return res.status(status).json({ error: (error as Error).message });
+      }
       logger.error('Error creating project:', error);
       return res.status(500).json({ error: (error as Error).message });
     }

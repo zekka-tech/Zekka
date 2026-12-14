@@ -1,0 +1,187 @@
+# ===================================================================
+# Agent tool integrations (overlay)
+#
+#   agent-tools  Python sidecar: Scrapling scraping + browser-use browsing
+#   docling      docling-serve: PDF / Office / scan → markdown
+#   activepieces Optional integration layer (profile "activepieces")
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.agent-tools.yml up -d
+#   # with Activepieces:
+#   docker compose -f docker-compose.yml -f docker-compose.agent-tools.yml \
+#     --profile activepieces up -d
+#
+# Required in .env.production (see .env.example → "Agent tool integrations"):
+#   AGENT_TOOLS_TOKEN, DOCLING_API_KEY  (openssl rand -hex 32 each)
+#   ANTHROPIC_API_KEY                   (enables browser-use "task" browsing)
+#   AP_ENCRYPTION_KEY (32 hex chars), AP_JWT_SECRET, AP_POSTGRES_PASSWORD
+#                                       (only with the activepieces profile)
+#
+# Network isolation:
+#   - agent-tools runs model-written browser code, so it sits on its own
+#     network with internet egress but NO route to postgres/redis/app internals
+#     beyond the app reaching it.
+#   - docling never fetches URLs (the app uploads bytes), so its network has no
+#     egress at all (internal: true).
+# ===================================================================
+
+networks:
+  agent-tools-net:
+    driver: bridge
+  docling-net:
+    driver: bridge
+    internal: true
+  activepieces-net:
+    driver: bridge
+
+volumes:
+  activepieces-postgres-data:
+  activepieces-cache:
+
+services:
+  app:
+    environment:
+      - AGENT_TOOLS_URL=http://agent-tools:8088
+      - AGENT_BROWSER=agent-tools
+      - WEB_SCRAPER=scrapling
+      - DOCLING_SERVE_URL=http://docling:5001
+    networks:
+      - zekka-network
+      - agent-tools-net
+      - docling-net
+    depends_on:
+      agent-tools:
+        condition: service_healthy
+      docling:
+        condition: service_started
+
+  agent-tools:
+    build:
+      context: ./services/agent-tools
+    image: zekka-agent-tools:latest
+    container_name: zekka-agent-tools
+    restart: unless-stopped
+    environment:
+      - AGENT_TOOLS_TOKEN=${AGENT_TOOLS_TOKEN:?set AGENT_TOOLS_TOKEN (openssl rand -hex 32)}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - BROWSER_USE_MODEL=${BROWSER_USE_MODEL:-claude-opus-5-5}
+      - AGENT_TOOLS_MAX_BROWSER_SESSIONS=${AGENT_TOOLS_MAX_BROWSER_SESSIONS:-2}
+      - AGENT_TOOLS_MAX_BROWSE_AGENTS=${AGENT_TOOLS_MAX_BROWSE_AGENTS:-1}
+    networks:
+      - agent-tools-net
+    expose:
+      - "8088"
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+    shm_size: 1gb
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 512
+    mem_limit: 3g
+    cpus: 2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  docling:
+    image: quay.io/docling-project/docling-serve-cpu:v1.40.0
+    container_name: zekka-docling
+    restart: unless-stopped
+    environment:
+      - DOCLING_SERVE_API_KEY=${DOCLING_API_KEY:?set DOCLING_API_KEY (openssl rand -hex 32)}
+      - DOCLING_SERVE_ENABLE_UI=false
+    networks:
+      - docling-net
+    expose:
+      - "5001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 4g
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ---- Activepieces (opt-in: --profile activepieces) --------------------
+  # Build flows with a Webhook trigger, then expose them to agents through
+  # ACTIVEPIECES_FLOWS (see docs/AGENT_INTEGRATIONS.md). Its own database and
+  # Redis keep it fully separate from Zekka's data.
+  activepieces:
+    profiles: ["activepieces"]
+    image: ghcr.io/activepieces/activepieces:0.94.0
+    container_name: zekka-activepieces
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - AP_ENVIRONMENT=prod
+      - AP_FRONTEND_URL=${AP_FRONTEND_URL:-http://localhost:8080}
+      - AP_ENCRYPTION_KEY=${AP_ENCRYPTION_KEY:?set AP_ENCRYPTION_KEY (openssl rand -hex 16)}
+      - AP_JWT_SECRET=${AP_JWT_SECRET:?set AP_JWT_SECRET (openssl rand -hex 32)}
+      - AP_DB_TYPE=POSTGRES
+      - AP_POSTGRES_HOST=activepieces-postgres
+      - AP_POSTGRES_PORT=5432
+      - AP_POSTGRES_DATABASE=activepieces
+      - AP_POSTGRES_USERNAME=activepieces
+      - AP_POSTGRES_PASSWORD=${AP_POSTGRES_PASSWORD:?set AP_POSTGRES_PASSWORD}
+      - AP_REDIS_HOST=activepieces-redis
+      - AP_REDIS_PORT=6379
+      - AP_EXECUTION_MODE=${AP_EXECUTION_MODE:-SANDBOX_CODE_ONLY}
+      - AP_TELEMETRY_ENABLED=false
+      - AP_WEBHOOK_TIMEOUT_SECONDS=30
+    volumes:
+      - activepieces-cache:/usr/src/app/cache
+    networks:
+      - activepieces-net
+      - agent-tools-net
+    depends_on:
+      activepieces-postgres:
+        condition: service_healthy
+      activepieces-redis:
+        condition: service_healthy
+
+  activepieces-postgres:
+    profiles: ["activepieces"]
+    image: pgvector/pgvector:0.8.0-pg14
+    container_name: zekka-activepieces-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=activepieces
+      - POSTGRES_USER=activepieces
+      - POSTGRES_PASSWORD=${AP_POSTGRES_PASSWORD:?set AP_POSTGRES_PASSWORD}
+    volumes:
+      - activepieces-postgres-data:/var/lib/postgresql/data
+    networks:
+      - activepieces-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U activepieces -d activepieces"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  activepieces-redis:
+    profiles: ["activepieces"]
+    image: redis:7-alpine
+    container_name: zekka-activepieces-redis
+    restart: unless-stopped
+    networks:
+      - activepieces-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

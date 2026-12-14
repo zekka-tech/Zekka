@@ -7,6 +7,89 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ✨ Added — Agent integrations (web, documents, MCP, Activepieces, templates)
+- **Agent-tools sidecar** (`services/agent-tools`, FastAPI, Python 3.12):
+  Scrapling scrape/crawl/page actions and browser-use goal-driven browsing
+  behind a bearer token, with a DNS-resolving SSRF guard, a browser route
+  guard, concurrency and step limits, and a hardened image. The compose
+  overlay `docker-compose.agent-tools.yml` gives it an isolated network.
+- **`web_scrape` tool**: page → clean markdown, or a bounded same-host crawl,
+  backed by Scrapling (sidecar) or the Firecrawl v2 API (`WEB_SCRAPER`).
+  Without a backend it falls back to fetch + text extraction.
+- **`browser` tool `task` action**: hands a natural-language goal to
+  browser-use (`AGENT_BROWSER=agent-tools`). `read`/`links`/`click` run in
+  the sidecar's stealth Chromium.
+- **`parse_document` tool** and **binary source uploads** via docling-serve
+  (`DOCLING_SERVE_URL`): PDF/Office/scans → markdown. Downloads use a new
+  DNS-pinned, redirect-revalidating `safeDownload` helper.
+- **MCP client** (`MCP_SERVERS`): remote servers over Streamable HTTP with
+  SSE fallback and static auth headers. Their tools are exposed as
+  `mcp__<server>__<tool>`, and a call is replayed after a reconnect only for
+  read-only or idempotent tools.
+- **Activepieces flows** (`ACTIVEPIECES_FLOWS`): webhook flows exposed as
+  `activepieces__<flow>` tools. Optional Activepieces stack in the compose
+  overlay (`--profile activepieces`).
+- **Agent template library**: 236 templates (178 knowledge-work skills,
+  48 financial-services skills, 10 end-to-end financial agents) imported from
+  Anthropic's Apache-2.0 plugin repos at pinned commits, with LICENSE and
+  NOTICE attribution. New endpoints:
+  `GET /api/v1/agent-registry/templates[/categories|/:key]` and
+  `POST /api/v1/agent-registry/templates/:key/install` (tenant admin; global
+  installs need `AGENT_REGISTRY_GLOBAL_WRITES=true`). Generator:
+  `scripts/import-anthropic-plugins.js`.
+- **Stage agent assignments**: `POST /api/projects` accepts
+  `agentAssignments` (`{"<stage>": ["agent-key", …]}`), validated against
+  the registry at creation.
+- CI job for the sidecar (ruff + pytest). Dependabot covers its pip and
+  Docker dependencies.
+
+### 🔧 Changed
+- **Agent registry definitions are now enforced at run time.** A task
+  assigned a registry agent runs with its `system_prompt` and only the tools
+  its `tools` allowlist permits (names or `*` globs). Integration tools (MCP,
+  Activepieces) are *restricted*: they are visible only when granted
+  explicitly. Tasks without an assigned agent behave as before.
+- The agent prompt gives the most recent observation a 12k-character budget
+  (older ones stay at 1.5k), so agents can read scraped pages and parsed
+  documents. It also marks tool output as untrusted data.
+- Registry `systemPrompt` limit raised from 20k to 60k characters for
+  imported agents.
+- Tool backend selection moved from the orchestrator constructor into
+  `src/orchestrator/backends.js`. Every new env var is validated at boot
+  (`src/config/index.js`).
+
+### 🐛 Fixed
+- `POST /api/v1/sources` had no multipart parser, so file uploads were
+  silently dropped, and binary files were stored as mangled UTF-8. Uploads
+  now go through multer: size limit → `413`, unsupported type → `415`.
+  Files are validated by extension and signature, text must be valid UTF-8,
+  and documents are converted with Docling.
+
+### 🔒 Security
+- **Agent registry writes are now authorised.** Previously any authenticated
+  user could `POST`/`DELETE /api/v1/agent-registry` without a tenant, which
+  registered or retired **global** agents (built-ins included) that every
+  tenant inherits. Now that agent definitions drive runs, that would let one
+  user rewrite the system prompt and tool grants other tenants' agents run
+  with. Tenant-scoped writes now need the tenant `admin`/`owner` role. Global
+  writes need the operator opt-in `AGENT_REGISTRY_GLOBAL_WRITES=true` and
+  otherwise return `403`. **Breaking** for single-tenant deployments that
+  registered agents without `X-Tenant-Id`: set the flag.
+- **SSRF hardening for `web_fetch` and the fetch fallbacks of `browser` /
+  `web_scrape`.** Their host check was regex-only on the URL text, and global
+  `fetch` followed redirects unchecked, so a public name resolving to a
+  private address, or a redirect to `169.254.169.254`, reached internal
+  services. All three now share the DNS-pinned `safeDownload` transport,
+  which checks the address at connect time and re-validates every redirect.
+  IP literals are checked against the full IANA special-purpose list (adds
+  CGNAT, IPv4-mapped IPv6 and `*.localhost`). Bodies are read with a byte
+  cap, and each hop has a wall-clock deadline that also stops slow-drip
+  responses.
+- Backend production audit: in-range fixes for 1 critical and several
+  high-severity advisories (incl. Engine.IO DoS GHSA-v775-f652-7rv6).
+- Frontend production audit: `react-router(-dom)` 7.18.7, `zod` 4.6.7, and
+  overrides for `ws` ≥ 8.23 and `follow-redirects` ≥ 1.16.2.
+
 ### 🐛 Fixed — restore a green `main` after the grouped dev-dependency bumps
 - Backend `npm ci` failed with `ERESOLVE`: ESLint 10 is outside
   `eslint-plugin-import`'s peer range (≤ 9), and that plugin is required by
@@ -22,12 +105,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The dev frontend image moves from `node:21` to `node:22`.
 - Dependabot holds the ESLint and faker majors (with reasons), like the
   existing TypeScript hold, so grouped PRs stop re-breaking `npm ci`.
-
-### 🔒 Security
-- Backend production audit: in-range fixes for 1 critical and several
-  high-severity advisories (incl. Engine.IO DoS GHSA-v775-f652-7rv6).
-- Frontend production audit: `react-router(-dom)` 7.18.7, `zod` 4.6.7, and
-  overrides for `ws` ≥ 8.23 and `follow-redirects` ≥ 1.16.2.
 
 ## [3.4.2] - 2026-10-12
 

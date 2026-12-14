@@ -7,8 +7,15 @@
  *     description: string,
  *     schema: { <argName>: { type: 'string'|'number'|'boolean'|'array'|'object',
  *                            required?: boolean } },
- *     run: async (args, ctx) => any
+ *     run: async (args, ctx) => any,
+ *     restricted?: boolean  // hidden unless an agent's allowlist grants it
  *   }
+ *
+ * Per-agent permissions: `describeFor(allowedTools)` / `isPermitted(name,
+ * allowedTools)` apply an agent definition's tool allowlist (exact names or
+ * `*` globs such as "mcp__github__*"). An empty/absent allowlist means "every
+ * unrestricted tool"; restricted tools (external integrations with side
+ * effects: MCP, Activepieces) are only ever exposed by an explicit grant.
  *
  * The registry validates `args` against `schema` before dispatch (so a malformed
  * model action becomes a structured error the agent can recover from, never a
@@ -19,6 +26,12 @@
  */
 
 const VALID_TYPES = new Set(['string', 'number', 'boolean', 'array', 'object']);
+
+/** Compile a tool-name pattern where `*` matches any run of characters. */
+function globToRegExp(pattern) {
+  const escaped = String(pattern).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+  return new RegExp(`^${escaped}$`);
+}
 
 function typeOf(value) {
   if (Array.isArray(value)) return 'array';
@@ -51,7 +64,8 @@ class ToolRegistry {
       name: tool.name,
       description: tool.description || '',
       schema: tool.schema || {},
-      run: tool.run
+      run: tool.run,
+      restricted: tool.restricted === true
     });
     return this;
   }
@@ -76,6 +90,28 @@ class ToolRegistry {
       description,
       schema
     }));
+  }
+
+  /**
+   * Whether an agent with this allowlist may use a tool.
+   * @param {string} name
+   * @param {string[]|null|undefined} allowedTools - names or `*` globs
+   * @returns {boolean}
+   */
+  isPermitted(name, allowedTools) {
+    const tool = this.tools.get(name);
+    if (!tool) return false;
+    if (!Array.isArray(allowedTools) || allowedTools.length === 0) return !tool.restricted;
+    return allowedTools.some((pattern) => globToRegExp(pattern).test(name));
+  }
+
+  /**
+   * The catalogue as seen by an agent with this allowlist.
+   * @param {string[]|null|undefined} allowedTools
+   * @returns {Array<{name: string, description: string, schema: Object}>}
+   */
+  describeFor(allowedTools) {
+    return this.describe().filter(({ name }) => this.isPermitted(name, allowedTools));
   }
 
   /**
@@ -140,4 +176,4 @@ class ToolRegistry {
   }
 }
 
-module.exports = { ToolRegistry };
+module.exports = { ToolRegistry, globToRegExp };

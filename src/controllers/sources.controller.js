@@ -65,7 +65,17 @@ class SourcesController {
     const { userId } = req.user;
     const { file } = req;
 
-    const { error, value } = createSourceSchema.validate(req.body);
+    // Multipart forms carry metadata as a JSON string.
+    const body = { ...req.body };
+    if (typeof body.metadata === 'string') {
+      try {
+        body.metadata = JSON.parse(body.metadata);
+      } catch {
+        return res.status(400).json({ success: false, error: 'metadata must be valid JSON' });
+      }
+    }
+
+    const { error, value } = createSourceSchema.validate(body);
     if (error) {
       return res.status(400).json({
         success: false,
