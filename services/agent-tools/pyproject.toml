@@ -14,7 +14,7 @@ dependencies = [
   "fastapi==0.165.0",
   "uvicorn[standard]==0.54.0",
   "httpx==0.29.0",
-  "scrapling[rag]==0.5.1",
+  "scrapling[rag]==0.5.3",
   "browser-use==1.0.9",
 ]
 
